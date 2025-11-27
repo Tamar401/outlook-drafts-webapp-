@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recruitment – Outlook Drafts Helper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-dark: #0a0e27;
+      --bg-darker: #050814;
+      --card-bg: rgba(15, 23, 42, 0.7);
+      --card-border: rgba(99, 102, 241, 0.2);
+      --accent-primary: #6366f1;
+      --accent-secondary: #22d3ee;
+      --accent-tertiary: #a855f7;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --glow-primary: rgba(99, 102, 241, 0.5);
+      --glow-secondary: rgba(34, 211, 238, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.05); }
+    }
+
+    @keyframes slideInFromLeft {
+      from { opacity: 0; transform: translateX(-50px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInFromRight {
+      from { opacity: 0; transform: translateX(50px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -1000px 0; }
+      100% { background-position: 1000px 0; }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(10px, -10px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes borderGlow {
+      0%, 100% { 
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 20px var(--glow-primary), inset 0 0 20px var(--glow-primary);
+      }
+      33% { 
+        border-color: var(--accent-secondary);
+        box-shadow: 0 0 20px var(--glow-secondary), inset 0 0 20px var(--glow-secondary);
+      }
+      66% { 
+        border-color: var(--accent-tertiary);
+        box-shadow: 0 0 20px rgba(168, 85, 247, 0.4), inset 0 0 20px rgba(168, 85, 247, 0.4);
+      }
+    }
+
+    @keyframes particleFloat {
+      0% { transform: translate(0, 0) scale(1); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, var(--bg-darker) 0%, var(--bg-dark) 50%, #1a1f3a 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Particle system */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: radial-gradient(circle, var(--accent-primary), transparent);
+      border-radius: 50%;
+      animation: particleFloat 8s linear infinite;
+      opacity: 0;
+    }
+
+    .particle:nth-child(1) { left: 10%; --tx: 100px; --ty: -500px; animation-delay: 0s; }
+    .particle:nth-child(2) { left: 25%; --tx: -80px; --ty: -450px; animation-delay: 2s; }
+    .particle:nth-child(3) { left: 40%; --tx: 120px; --ty: -600px; animation-delay: 4s; }
+    .particle:nth-child(4) { left: 55%; --tx: -90px; --ty: -520px; animation-delay: 1s; }
+    .particle:nth-child(5) { left: 70%; --tx: 110px; --ty: -480px; animation-delay: 3s; }
+    .particle:nth-child(6) { left: 85%; --tx: -70px; --ty: -550px; animation-delay: 5s; }
+
+    /* Animated background orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .orb--1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, var(--accent-primary), transparent);
+      top: -250px;
+      left: -250px;
+      animation-delay: 0s;
+    }
+
+    .orb--2 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, var(--accent-secondary), transparent);
+      bottom: -200px;
+      right: -200px;
+      animation-delay: 5s;
+    }
+
+    .orb--3 {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, var(--accent-tertiary), transparent);
+      top: 50%;
+      left: 50%;
+      animation-delay: 10s;
+    }
+
+    /* Main container */
+    .shell {
+      max-width: 1200px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 968px) {
+      .shell {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-radius: 24px;
+      padding: 32px;
+      border: 1px solid var(--card-border);
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+
+
+    .sparkle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 
+        0 0 8px rgba(255, 255, 255, 0.8),
+        0 0 15px rgba(99, 102, 241, 0.6),
+        0 0 25px rgba(99, 102, 241, 0.3);
+      pointer-events: none;
+      animation: sparkle 5s ease-in-out infinite;
+    }
+
+    .sparkle-1 { top: 15%; left: 20%; animation-delay: 0.5s; }
+    .sparkle-2 { top: 45%; left: 85%; animation-delay: 2.5s; }
+    .sparkle-3 { top: 75%; left: 35%; animation-delay: 4s; }
+    .sparkle-4 { top: 25%; left: 75%; animation-delay: 1.5s; }
+    .sparkle-5 { top: 55%; left: 15%; animation-delay: 3s; }
+    .sparkle-6 { top: 80%; left: 65%; animation-delay: 0s; }
+
+    /* Stars background */
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      pointer-events: none;
+    }
+
+    .star-tiny {
+      width: 1px;
+      height: 1px;
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+      animation: twinkle 4s ease-in-out infinite;
+    }
+
+    .star-small {
+      width: 1.5px;
+      height: 1.5px;
+      box-shadow: 0 0 6px rgba(99, 102, 241, 0.6), 0 0 3px white;
+      animation: twinkle 3s ease-in-out infinite, drift 8s ease-in-out infinite;
+    }
+
+    .star-medium {
+      width: 2px;
+      height: 2px;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.7), 0 0 5px white;
+      animation: twinkle 5s ease-in-out infinite, drift 10s ease-in-out infinite;
+    }
+
+    .star-large {
+      width: 2.5px;
+      height: 2.5px;
+      box-shadow: 
+        0 0 15px rgba(168, 85, 247, 0.8), 
+        0 0 8px rgba(99, 102, 241, 0.5),
+        0 0 3px white;
+      animation: twinkle 6s ease-in-out infinite, drift 12s ease-in-out infinite;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 
+        0 30px 80px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 0 40px var(--glow-primary);
+    }
+
+    .card:first-child {
+      animation: slideInFromLeft 0.6s ease-out;
+    }
+
+    .card:last-child {
+      animation: slideInFromRight 0.6s ease-out;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 900;
+      box-shadow: 0 10px 40px var(--glow-primary);
+      position: relative;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    .brand-badge::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+      z-index: -1;
+      filter: blur(10px);
+      opacity: 0.5;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title span:first-child {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .brand-title span:last-child {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .pill-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 182, 212, 0.1);
+      border-radius: 100px;
+      padding: 8px 16px;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .pill-text {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Hero text */
+    .hero-text {
+      margin-bottom: 24px;
+    }
+
+    .hero-text h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .hero-text p {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .chip {
+      font-size: 0.85rem;
+      padding: 10px 18px;
+      border-radius: 100px;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .chip:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-primary);
+      background: rgba(99, 102, 241, 0.2);
+      box-shadow: 0 10px 30px var(--glow-primary);
+    }
+
+    .chip strong {
+      color: var(--accent-secondary);
+      font-weight: 700;
+    }
+
+    /* Hint list */
+    .hint-list {
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .hint-list li {
+      padding-left: 24px;
+      position: relative;
+      margin-bottom: 8px;
+      transition: color 0.3s ease;
+    }
+
+    .hint-list li:hover {
+      color: var(--text-primary);
+    }
+
+    .hint-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--accent-primary);
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .hint-list li strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Form */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.01em;
+    }
+
+    label span.icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px var(--glow-primary);
+    }
+
+    input[type="text"],
+    textarea {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid rgba(99, 102, 241, 0.2);
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--text-primary);
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent-primary);
+      background: rgba(15, 23, 42, 0.8);
+      box-shadow: 0 0 0 4px var(--glow-primary);
+      transform: translateY(-2px);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      line-height: 1.6;
+    }
+
+    input[type="file"] {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px dashed rgba(99, 102, 241, 0.3);
+      background: rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    input[type="file"]:hover {
+      border-color: var(--accent-primary);
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .field-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .secondary-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    button[type="submit"] {
+      border: none;
+      border-radius: 100px;
+      padding: 14px 32px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 40px var(--glow-primary);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      font-family: inherit;
+    }
+
+    button[type="submit"]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+
+    button[type="submit"]:hover::before {
+      transform: translateX(100%);
+    }
+
+    button[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 50px var(--glow-primary);
+    }
+
+    button[type="submit"]:active {
+      transform: translateY(0);
+    }
+
+    button[type="submit"] span:last-child {
+      transition: transform 0.3s ease;
+    }
+
+    button[type="submit"]:hover span:last-child {
+      transform: translateX(4px);
+    }
+
+    /* Flash messages */
+    .flash {
+      background: rgba(6, 182, 212, 0.1);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: var(--text-primary);
+      animation: slideInFromRight 0.4s ease-out;
+    }
+
+    .flash--error {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.1);
+      color: #fecaca;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Particle system -->
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <!-- Animated orbs -->
+  <div class="orb orb--1"></div>
+  <div class="orb orb--2"></div>
+  <div class="orb orb--3"></div>
+
+  <div class="shell">
+    <!-- Left card: info -->
+    <div class="card">
+      <!-- Stars in card 1 -->
+      <span class="star star-tiny" style="top: 8%; left: 12%; animation-delay: 0s;"></span>
+      <span class="star star-small" style="top: 15%; left: 78%; animation-delay: 1s;"></span>
+      <span class="star star-medium" style="top: 22%; left: 45%; animation-delay: 2s;"></span>
+      <span class="star star-tiny" style="top: 30%; left: 88%; animation-delay: 0.5s;"></span>
+      <span class="star star-large" style="top: 38%; left: 25%; animation-delay: 3s;"></span>
+      <span class="star star-small" style="top: 42%; left: 65%; animation-delay: 1.5s;"></span>
+      <span class="star star-tiny" style="top: 50%; left: 5%; animation-delay: 2.5s;"></span>
+      <span class="star star-medium" style="top: 55%; left: 92%; animation-delay: 0.8s;"></span>
+      <span class="star star-small" style="top: 62%; left: 38%; animation-delay: 3.5s;"></span>
+      <span class="star star-tiny" style="top: 68%; left: 70%; animation-delay: 1.2s;"></span>
+      <span class="star star-large" style="top: 75%; left: 18%; animation-delay: 2.8s;"></span>
+      <span class="star star-small" style="top: 82%; left: 55%; animation-delay: 0.3s;"></span>
+      <span class="star star-tiny" style="top: 88%; left: 82%; animation-delay: 3.2s;"></span>
+      <span class="star star-medium" style="top: 92%; left: 40%; animation-delay: 1.8s;"></span>
+      <span class="star star-tiny" style="top: 10%; left: 50%; animation-delay: 2.2s;"></span>
+      <span class="star star-small" style="top: 48%; left: 15%; animation-delay: 0.7s;"></span>
+      <span class="star star-tiny" style="top: 72%; left: 48%; animation-delay: 3.8s;"></span>
+      <span class="star star-medium" style="top: 35%; left: 8%; animation-delay: 1.3s;"></span>
+      <span class="star star-small" style="top: 58%; left: 72%; animation-delay: 2.6s;"></span>
+      <span class="star star-large" style="top: 85%; left: 28%; animation-delay: 0.9s;"></span>
+      
+      <span class="sparkle sparkle-1"></span>
+      <span class="sparkle sparkle-2"></span>
+      <span class="sparkle sparkle-3"></span>
+      <div class="header">
+        <div class="brand">
+          <div class="brand-badge">CV</div>
+          <div class="brand-title">
+            <span>Recruitment tools</span>
+            <span>Outlook Drafts Helper</span>
+          </div>
+        </div>
+        <div class="pill-strip">
+          <div class="pill-dot"></div>
+          <div class="pill-text">Local desktop · Safe · Manual send</div>
+        </div>
+      </div>
+
+      <div class="hero-text">
+        <h1>Generate tailored CV emails in one click.</h1>
+        <p>
+          Fill the candidate's details once, and I'll open a separate Outlook draft
+          for every HR contact – with the CV already attached.
+        </p>
+      </div>
+
+      <div class="chips">
+        <div class="chip"><strong>1.</strong> One form → many drafts</div>
+        <div class="chip"><strong>2.</strong> Works with local Outlook</div>
+        <div class="chip"><strong>3.</strong> You stay in control &amp; send</div>
+      </div>
+
+      <ul class="hint-list">
+        <li>Emails are <strong>not sent automatically</strong> – only drafts are created.</li>
+        <li>Each recipient gets a separate email with the same subject, body &amp; CV file.</li>
+        <li>You can edit every draft before sending it from your own mailbox.</li>
+      </ul>
+    </div>
+
+    <!-- Right card: form -->
+    <div class="card">
+      <!-- Stars in card 2 -->
+      <span class="star star-small" style="top: 10%; left: 22%; animation-delay: 0.4s;"></span>
+      <span class="star star-tiny" style="top: 18%; left: 68%; animation-delay: 1.6s;"></span>
+      <span class="star star-medium" style="top: 25%; left: 12%; animation-delay: 2.4s;"></span>
+      <span class="star star-large" style="top: 32%; left: 85%; animation-delay: 0.6s;"></span>
+      <span class="star star-small" style="top: 38%; left: 48%; animation-delay: 3.1s;"></span>
+      <span class="star star-tiny" style="top: 44%; left: 8%; animation-delay: 1.4s;"></span>
+      <span class="star star-medium" style="top: 52%; left: 75%; animation-delay: 2.9s;"></span>
+      <span class="star star-small" style="top: 58%; left: 28%; animation-delay: 0.2s;"></span>
+      <span class="star star-large" style="top: 65%; left: 92%; animation-delay: 3.6s;"></span>
+      <span class="star star-tiny" style="top: 70%; left: 55%; animation-delay: 1.1s;"></span>
+      <span class="star star-small" style="top: 78%; left: 15%; animation-delay: 2.7s;"></span>
+      <span class="star star-medium" style="top: 82%; left: 62%; animation-delay: 0.8s;"></span>
+      <span class="star star-tiny" style="top: 88%; left: 38%; animation-delay: 3.4s;"></span>
+      <span class="star star-large" style="top: 12%; left: 88%; animation-delay: 1.9s;"></span>
+      <span class="star star-small" style="top: 46%; left: 18%; animation-delay: 2.3s;"></span>
+      <span class="star star-tiny" style="top: 72%; left: 82%; animation-delay: 0.5s;"></span>
+      <span class="star star-medium" style="top: 28%; left: 42%; animation-delay: 3.3s;"></span>
+      <span class="star star-small" style="top: 60%; left: 5%; animation-delay: 1.7s;"></span>
+      <span class="star star-tiny" style="top: 90%; left: 72%; animation-delay: 2.1s;"></span>
+      <span class="star star-large" style="top: 40%; left: 65%; animation-delay: 0.9s;"></span>
+      
+      <span class="sparkle sparkle-4"></span>
+      <span class="sparkle sparkle-5"></span>
+      <span class="sparkle sparkle-6"></span>
+      {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="flash">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="/create-drafts" enctype="multipart/form-data">
+        <div class="field">
+          <label for="subject">
+            <span class="icon">✉</span>
+            Subject
+          </label>
+          <input id="subject" name="subject" type="text"
+                 placeholder="Candidate – Fullstack Developer" required />
+        </div>
+
+        <div class="field">
+          <label for="recipients">
+            <span class="icon">@</span>
+            Recipients
+          </label>
+          <input id="recipients" name="recipients" type="text"
+                 placeholder="hr@company1.com; jobs@company2.com" required />
+          <div class="field-hint">
+            Separate multiple emails with comma or semicolon.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="body">
+            <span class="icon">✎</span>
+            Email body
+          </label>
+          <textarea id="body" name="body" required
+            placeholder="Hi,&#10;Please find attached the CV of ...&#10;&#10;Best regards,"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="attachment">
+            <span class="icon">📎</span>
+            CV attachment
+          </label>
+          <input id="attachment" name="attachment" type="file"
+                 accept=".pdf,.doc,.docx" required />
+          <div class="field-hint">
+            The same file will be attached to all drafts.
+          </div>
+        </div>
+
+        <div class="actions">
+          <div class="secondary-text">
+            Drafts will open in Outlook on this computer.
+          </div>
+          <button type="submit">
+            <span>Create Outlook drafts</span>
+            <span>➜</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
